@@ -97,3 +97,32 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 $('#installBtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('#installBtn').classList.add('hidden')};
 if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 render();
+
+// Xtra Turn navigation compatibility fix
+document.addEventListener('click', function (event) {
+  const button = event.target.closest('.tabs .tab[data-tab]');
+  if (!button) return;
+
+  event.preventDefault();
+
+  const target = button.dataset.tab;
+  const panel = document.getElementById(target);
+
+  if (!panel) return;
+
+  document.querySelectorAll('.tabs .tab').forEach(tab => {
+    tab.classList.toggle('active', tab === button);
+  });
+
+  document.querySelectorAll('main .panel').forEach(section => {
+    const isActive = section.id === target;
+    section.classList.toggle('active', isActive);
+    section.style.display = isActive ? 'block' : 'none';
+  });
+}, true);
+
+// Set initial screen
+document.querySelectorAll('main .panel').forEach(section => {
+  section.style.display =
+    section.id === 'collection' ? 'block' : 'none';
+});
